@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>WORD LAB // 영단어 & 본문 타이핑 스튜디오</title>
+<style>
+  @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+
+  :root {
+    --bg: #070913;
+    --bg-glow-1: rgba(124, 58, 237, 0.22);
+    --bg-glow-2: rgba(14, 165, 233, 0.18);
+    --surface: rgba(17, 22, 39, 0.78);
+    --surface-2: rgba(30, 38, 66, 0.85);
+    --border: rgba(255, 255, 255, 0.1);
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-2: #a855f7;
+    --accent-grad: linear-gradient(135deg, #38bdf8 0%, #818cf8 50%, #c084fc 100%);
+    --good: #34d399;
+    --bad: #fb7185;
+    --coin: #fbbf24;
+  }
+  body.theme-retro {
+    --bg: #0a140d;
+    --bg-glow-1: rgba(34, 197, 94, 0.22);
+    --bg-glow-2: rgba(163, 230, 53, 0.14);
+    --surface: rgba(18, 33, 23, 0.82);
+    --surface-2: rgba(29, 52, 37, 0.9);
+    --border: rgba(163, 230, 53, 0.22);
+    --text: #ecfccb;
+    --muted: #86efac;
+    --accent: #a3e635;
+    --accent-2: #22c55e;
+    --accent-grad: linear-gradient(135deg, #a3e635 0%, #22c55e 100%);
+  }
+  body.theme-pink {
+    --bg: #140814;
+    --bg-glow-1: rgba(244, 63, 94, 0.24);
+    --bg-glow-2: rgba(192, 132, 252, 0.2);
+    --surface: rgba(33, 15, 34, 0.82);
+    --surface-2: rgba(54, 24, 55, 0.9);
+    --border: rgba(244, 114, 182, 0.25);
+    --text: #fdf2f8;
+    --muted: #f5d0fe;
+    --accent: #f472b6;
+    --accent-2: #fb7185;
+    --accent-grad: linear-gradient(135deg, #f472b6 0%, #fb7185 50%, #c084fc 100%);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(circle at 15% 15%, var(--bg-glow-1), transparent 42%),
+      radial-gradient(circle at 85% 80%, var(--bg-glow-2), transparent 45%),
+      linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 18px 14px 40px;
+    transition: all 0.3s ease;
+  }
+
+  .app-shell {
+    width: 100%;
+    max-width: 820px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* 상단 HUD 바 */
+  .hud-bar {
+    background: var(--surface);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 12px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.35);
+  }
+  .hud-left, .hud-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .home-btn {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .home-btn:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .pill {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    padding: 7px 13px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .xp-box {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 135px;
+  }
+  .xp-track {
+    height: 7px;
+    background: rgba(0,0,0,0.35);
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+  .xp-bar-fill {
+    height: 100%;
+    background: var(--accent-grad);
+    width: 0%;
+    transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* 시작 화면 (로비) */
+  .hero-card {
+    background: var(--surface);
+    backdrop-filter: blur(18px);
+    border: 1px solid var(--border);
+    border-radius: 26px;
+    padding: 32px 24px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+  }
+  .hero-badge {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+  }
+  .hero-title {
+    font-size: clamp(28px, 5.5vw, 42px);
+    font-weight: 900;
+    margin: 0 0 10px;
+    background: var(--accent-grad);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: -0.5px;
+  }
+  .hero-sub {
+    color: var(--muted);
+    font-size: 14px;
+    margin: 0 0 26px;
+    line-height: 1.6;
+  }
+  .mode-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 12px;
+    text-align: left;
+  }
+  .mode-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 18px 16px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .mode-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--accent);
+    box-shadow: 0 12px 24px rgba(0,0,0,0.35);
+  }
+  .mode-icon {
+    font-size: 26px;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.06);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .mode-title { font-size: 16px; font-weight: 800; margin-top: 4px; }
+  .mode-desc { font-size: 12px; color: var(--muted); line-height: 1.45; }
+
+  /* A B C D 알파벳 선택 그리드 */
+  .section-box {
+    background: var(--surface);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 20px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.3);
+  }
+  .section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .alpha-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+    gap: 8px;
+  }
+  .alpha-btn {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px 6px;
+    color: var(--text);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    transition: all 0.15s;
+  }
+  .alpha-btn:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+  .alpha-btn.active {
+    background: var(--accent-grad);
+    color: #070913;
+    border-color: transparent;
+    box-shadow: 0 6px 18px rgba(56, 189, 248, 0.35);
+  }
+  .alpha-btn .letter { font-size: 17px; font-weight: 900; }
+  .alpha-btn .cnt { font-size: 11px; font-weight: 700; opacity: 0.78; }
+
+  /* 학습 패널 */
+  .study-panel {
+    background: var(--surface);
+    backdrop-filter: blur(18px);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    box-shadow: 0 18px 45px rgba(0,0,0,0.4);
+  }
+  .word-stage {
+    background: rgba(7, 9, 19, 0.55);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 30px 20px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    position: relative;
+  }
+  .progress-bar-wrap {
+    width: 100%;
+    height: 5px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--accent-grad);
+    width: 0%;
+    transition: width 0.25s ease;
+  }
+  .stage-tag {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--accent);
+    background: rgba(56, 189, 248, 0.12);
+    padding: 4px 12px;
+    border-radius: 999px;
+  }
+  .big-word {
+    font-size: clamp(30px, 6vw, 46px);
+    font-weight: 900;
+    letter-spacing: 1.5px;
+    line-height: 1.3;
+    word-break: break-word;
+  }
+  .sentence-display {
+    font-size: clamp(19px, 3.2vw, 24px);
+    font-weight: 700;
+    line-height: 1.6;
+    text-align: left;
+    width: 100%;
+  }
+  .c-ok { color: var(--good); text-shadow: 0 0 12px rgba(52, 211, 153, 0.35); }
+  .c-bad { color: var(--bad); text-decoration: underline wavy var(--bad); }
+  .c-rest { color: var(--text); }
+  .meaning-sub {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .type-box {
+    width: 100%;
+    background: var(--surface-2);
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 16px 20px;
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--text);
+    text-align: center;
+    outline: none;
+    transition: all 0.15s;
+  }
+  .type-box:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.15);
+  }
+  .type-box.left-align {
+    text-align: left;
+    font-size: 17px;
+    line-height: 1.5;
+  }
+  .shake { animation: shake 0.28s; border-color: var(--bad) !important; }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-7px); }
+    75% { transform: translateX(7px); }
+  }
+  .pop { animation: pop 0.25s ease; }
+  @keyframes pop {
+    0% { transform: scale(0.96); }
+    60% { transform: scale(1.03); }
+    100% { transform: scale(1); }
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+  }
+  .chip-btn {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 9px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .chip-btn:hover { border-color: var(--accent); }
+  .chip-btn.on {
+    background: rgba(52, 211, 153, 0.16);
+    border-color: var(--good);
+    color: #a7f3d0;
+  }
+  .cta-btn {
+    background: var(--accent-grad);
+    color: #070913;
+    border: none;
+    border-radius: 14px;
+    padding: 12px 20px;
+    font-size: 14px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(56, 189, 248, 0.28);
+    transition: 0.15s;
+  }
+  .cta-btn:hover { transform: translateY(-2px); filter: brightness(1.05); }
+
+  /* 상점 카드 */
+  .shop-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 12px;
+  }
+  .shop-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(10px);
+    background: rgba(7, 9, 19, 0.94);
+    border: 1px solid var(--accent);
+    color: #fff;
+    padding: 11px 20px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 800;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.22s ease;
+    z-index: 999;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- 상단 HUD -->
+  <header class="hud-bar">
+    <div class="hud-left">
+      <button class="home-btn" id="goHomeBtn">🏠 시작화면</button>
+      <div class="pill" id="levelBadge">Lv.1 영단어 새싹</div>
+      <div class="xp-box">
+        <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:800;color:var(--muted);">
+          <span>EXP</span><span id="xpText">0 / 100</span>
+        </div>
+        <div class="xp-track"><div class="xp-bar-fill" id="xpFill"></div></div>
+      </div>
+    </div>
+    <div class="hud-right">
+      <div class="pill" style="color:var(--coin);">🪙 <span id="coinText">0</span></div>
+      <div class="pill">🔥 <span id="comboText">0</span> COMBO</div>
+    </div>
+  </header>
+
+  <!-- ================= 시작 화면 (HOME) ================= -->
+  <main id="screen-home" style="display:flex;flex-direction:column;gap:16px;">
+    <section class="hero-card">
+      <div class="hero-badge">MIDDLE SCHOOL GRADE 3 · VOCAB & LESSON 1</div>
+      <h1 class="hero-title">WORD TYPING STUDIO</h1>
+      <p class="hero-sub">
+        보면서 익히는 <b>암기 모드</b>부터 <b>실전 스펠링 퀴즈</b>, 코인으로 해금하는 <b>1단원 본문 필사</b>까지.<br/>
+        원하는 알파벳이나 학습 모드를 골라 바로 시작하세요!
+      </p>
+      <div class="mode-grid">
+        <div class="mode-card" onclick="openMode('memorize')">
+          <div>
+            <div class="mode-icon">📖</div>
+            <div class="mode-title">1. 단어 암기 모드</div>
+            <div class="mode-desc">스펠링·뜻·발음을 보면서 직접 타이핑해 손에 익히기</div>
+          </div>
+          <div style="font-size:12px;font-weight:800;color:var(--accent);">+10 XP / +3 🪙 →</div>
+        </div>
+        <div class="mode-card" onclick="openMode('quiz')">
+          <div>
+            <div class="mode-icon">🎯</div>
+            <div class="mode-title">2. 실전 퀴즈 모드</div>
+            <div class="mode-desc">한글 뜻만 보고 스펠링 맞추기 & 오답 집중 복습</div>
+          </div>
+          <div style="font-size:12px;font-weight:800;color:var(--accent);">+25 XP / +8 🪙 →</div>
+        </div>
+        <div class="mode-card" onclick="openMode('passage')">
+          <div>
+            <div class="mode-icon">✍️</div>
+            <div class="mode-title">3. 1단원 본문 필사</div>
+            <div class="mode-desc">문장부호 자동입력으로 편하게 본문 37문장 완벽 암기</div>
+          </div>
+          <div style="font-size:12px;font-weight:800;color:var(--coin);" id="homePassTag">🔒 상점에서 150 🪙 해금</div>
+        </div>
+        <div class="mode-card" onclick="openMode('shop')">
+          <div>
+            <div class="mode-icon">🛒</div>
+            <div class="mode-title">코인 상점</div>
+            <div class="mode-desc">모은 코인으로 본문 필사 패스, 테마, 키보드 타건음 구매</div>
+          </div>
+          <div style="font-size:12px;font-weight:800;color:var(--good);">아이템 둘러보기 →</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 알파벳 선택기 -->
+    <section class="section-box">
+      <div class="section-head">
+        <div>
+          <div style="font-size:16px;font-weight:900;">🔤 알파벳별 단어 선택</div>
+          <div style="font-size:12px;color:var(--muted);">원하는 알파벳을 누르면 해당 단어만 모아 바로 암기/퀴즈가 시작됩니다</div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="chip-btn" id="homeStartMemBtn">📖 선택한 알파벳 암기</button>
+          <button class="chip-btn" id="homeStartQuizBtn">🎯 선택한 알파벳 퀴즈</button>
+        </div>
+      </div>
+      <div class="alpha-grid" id="homeAlphaGrid"></div>
+    </section>
+  </main>
+
+  <!-- ================= 1. 암기 모드 ================= -->
+  <section class="study-panel hidden" id="screen-memorize">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span style="font-weight:900;font-size:16px;">📖 단어 암기 모드</span>
+        <span class="stage-tag" id="memFilterBadge">전체 (156개)</span>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="chip-btn" id="memRepeatBtn">반복: 1번씩</button>
+        <button class="chip-btn on" id="ttsToggleBtn">🔊 발음 자동: ON</button>
+      </div>
+    </div>
+
+    <!-- 빠른 알파벳 전환 바 -->
+    <div class="alpha-grid" id="memAlphaGrid" style="grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap:6px;"></div>
+
+    <div class="word-stage" id="memStageCard">
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" id="memProgBar"></div></div>
+      <div class="stage-tag" id="memMeta">1 / 156 · p.175</div>
+      <div class="big-word" id="memWordDisplay">achieve</div>
+      <div class="meaning-sub" id="memMeaning">[v.] 달성하다, 성취하다</div>
+    </div>
+
+    <input type="text" class="type-box" id="memInput" placeholder="위에 보이는 영단어를 그대로 타이핑하세요" autocomplete="off" autocapitalize="off" spellcheck="false" />
+
+    <div class="btn-row">
+      <button class="chip-btn" id="memPrevBtn">← 이전</button>
+      <button class="chip-btn" id="memSpeakBtn">🔊 다시 듣기</button>
+      <button class="chip-btn" id="memNextBtn">다음 →</button>
+      <button class="cta-btn" id="goQuizFromMemBtn">이 구간 외웠어! 퀴즈 도전 🎯</button>
+    </div>
+  </section>
+
+  <!-- ================= 2. 퀴즈 모드 ================= -->
+  <section class="study-panel hidden" id="screen-quiz">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span style="font-weight:900;font-size:16px;">🎯 실전 퀴즈 모드</span>
+        <span class="stage-tag" id="quizFilterBadge">전체 랜덤</span>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button class="chip-btn" id="quizWrongOnlyBtn">🔥 오답만 풀기 (0)</button>
+      </div>
+    </div>
+
+    <!-- 빠른 알파벳 전환 바 -->
+    <div class="alpha-grid" id="quizAlphaGrid" style="grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap:6px;"></div>
+
+    <div class="word-stage" id="quizStageCard">
+      <div class="stage-tag" id="quizMeta">[v.] · p.175</div>
+      <div class="big-word" id="quizMeaning" style="font-size:clamp(24px,4.5vw,34px);">달성하다, 성취하다</div>
+      <div class="meaning-sub" id="quizHintBox" style="color:var(--accent);font-size:15px;">힌트: Tab 키 또는 아래 버튼</div>
+    </div>
+
+    <input type="text" class="type-box" id="quizInput" placeholder="스펠링 입력 후 Enter" autocomplete="off" autocapitalize="off" spellcheck="false" />
+
+    <div class="btn-row">
+      <button class="chip-btn" id="quizHintBtn">💡 힌트 (Tab)</button>
+      <button class="chip-btn" id="quizSpeakBtn">🔊 발음 듣기</button>
+      <button class="chip-btn" id="quizSkipBtn">건너뛰기 (오답 추가)</button>
+    </div>
+  </section>
+
+  <!-- ================= 3. 본문 필사 ================= -->
+  <section class="study-panel hidden" id="screen-passage">
+    <div id="passageLockedBox" class="word-stage">
+      <div style="font-size:44px;">🔒</div>
+      <div style="font-size:20px;font-weight:900;">Lesson 1 본문 필사 잠김</div>
+      <div style="font-size:14px;color:var(--muted);">상점에서 <b>150 코인</b>으로 [1단원 본문 필사 패스]를 구매하면 바로 열립니다!</div>
+      <button class="cta-btn" onclick="openMode('shop')">🛒 상점으로 이동하기</button>
+    </div>
+
+    <div id="passageUnlockedBox" class="hidden" style="display:flex;flex-direction:column;gap:16px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="chip-btn on" id="autoPunctBtn">⚡ 문장부호·대소문자 자동입력: ON</button>
+          <button class="chip-btn" id="passageHideBtn">🙈 영작 테스트: OFF</button>
+        </div>
+        <span class="stage-tag" id="passageProgress">1 / 37 문장 (p.16)</span>
+      </div>
+
+      <div class="word-stage" style="align-items:flex-start;">
+        <div class="progress-bar-wrap"><div class="progress-bar-fill" id="pasProgBar"></div></div>
+        <div class="stage-tag">Find a Dream and Live It!</div>
+        <div class="sentence-display" id="passageSentenceDisplay"></div>
+        <div class="meaning-sub" id="passageKorean" style="text-align:left;font-size:15px;margin-top:6px;"></div>
+      </div>
+
+      <input type="text" class="type-box left-align" id="passageInput" placeholder="알파벳만 치면 , . ? ! ' 와 대문자가 자동 보정됩니다!" autocomplete="off" autocapitalize="off" spellcheck="false" />
+
+      <div class="btn-row">
+        <button class="chip-btn" id="pasPrevBtn">← 이전 문장</button>
+        <button class="chip-btn" id="pasSpeakBtn">🔊 문장 듣기</button>
+        <button class="chip-btn" id="pasNextBtn">다음 문장 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 4. 상점 ================= -->
+  <section class="study-panel hidden" id="screen-shop">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-size:18px;font-weight:900;">🛒 코인 상점</span>
+      <span class="pill" style="color:var(--coin);">보유 코인: <span id="shopCoinText">0</span> 🪙</span>
+    </div>
+    <div class="shop-grid" id="shopGrid"></div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const WORDS = [
+  {w:"achieve",p:"v.",m:"달성하다, 성취하다",pg:175},
+  {w:"allowance",p:"n.",m:"용돈",pg:175},
+  {w:"although",p:"conj.",m:"비록 ~일지라도",pg:175},
+  {w:"amount",p:"n.",m:"양, 액수",pg:175},
+  {w:"analyze",p:"v.",m:"분석하다",pg:175},
+  {w:"anger",p:"v.",m:"화나게 하다",pg:175},
+  {w:"antique",p:"a./n.",m:"골동품의 / 골동품",pg:175},
+  {w:"appear",p:"v.",m:"나타나다, 출현하다",pg:175},
+  {w:"attach",p:"v.",m:"붙이다, 첨부하다",pg:175},
+  {w:"attention",p:"n.",m:"주의, 주목",pg:175},
+  {w:"attitude",p:"n.",m:"태도, 자세",pg:175},
+  {w:"audience",p:"n.",m:"청중, 관중",pg:175},
+  {w:"avoid",p:"v.",m:"피하다",pg:175},
+  {w:"balance",p:"n.",m:"잔고, 잔액",pg:175},
+  {w:"bamboo",p:"n.",m:"대나무",pg:175},
+  {w:"beat",p:"v.",m:"(심장이) 고동치다, 휘젓다, 섞다",pg:175},
+  {w:"behavior",p:"n.",m:"행동",pg:175},
+  {w:"bend",p:"v.",m:"(몸이나 머리를) 굽히다, 구부리다",pg:175},
+  {w:"bloom",p:"v.",m:"꽃을 피우다, 꽃이 피다",pg:175},
+  {w:"bold",p:"a.",m:"용감한, 대담한",pg:175},
+  {w:"breathe",p:"v.",m:"숨쉬다, 호흡하다",pg:175},
+  {w:"British",p:"a.",m:"영국인의",pg:175},
+  {w:"budget",p:"n.",m:"예산",pg:175},
+  {w:"calm",p:"a.",m:"침착한, 차분한",pg:175},
+  {w:"carp",p:"n.",m:"잉어",pg:175},
+  {w:"cassava",p:"n.",m:"카사바",pg:175},
+  {w:"century",p:"n.",m:"100년",pg:175},
+  {w:"chance",p:"n.",m:"기회",pg:175},
+  {w:"charge",p:"v.",m:"(요금을) 청구하다",pg:175},
+  {w:"charity",p:"n.",m:"자선 단체",pg:175},
+  {w:"civilization",p:"n.",m:"문명",pg:175},
+  {w:"coach",p:"n.",m:"코치, 감독",pg:175},
+  {w:"comfort",p:"n.",m:"위로, 위안",pg:175},
+  {w:"communication",p:"n.",m:"통신, 의사소통",pg:175},
+  {w:"compliment",p:"n.",m:"칭찬",pg:175},
+  {w:"confidently",p:"ad.",m:"자신 있게",pg:175},
+  {w:"contact",p:"n./v.",m:"접촉 / 접촉하다, 연락하다",pg:175},
+  {w:"courage",p:"n.",m:"용기",pg:175},
+  {w:"crew",p:"n.",m:"팀, 무리",pg:175},
+  {w:"crime",p:"n.",m:"범죄",pg:175},
+  {w:"crisp",p:"a.",m:"바삭바삭한",pg:175},
+  {w:"database",p:"n.",m:"데이터베이스",pg:175},
+  {w:"dealer",p:"n.",m:"딜러, 중개인",pg:175},
+  {w:"decision",p:"n.",m:"결정",pg:175},
+  {w:"despite",p:"prep.",m:"~에도 불구하고",pg:175},
+  {w:"develop",p:"v.",m:"발전시키다, 성장하다",pg:175},
+  {w:"differ",p:"v.",m:"다르다",pg:175},
+  {w:"disappear",p:"v.",m:"사라지다",pg:175},
+  {w:"disappointed",p:"a.",m:"실망한",pg:175},
+  {w:"donate",p:"v.",m:"기부하다",pg:175},
+  {w:"dynasty",p:"n.",m:"왕조, 시대",pg:175},
+  {w:"effort",p:"n.",m:"노력",pg:175},
+  {w:"engineering",p:"n.",m:"공학",pg:175},
+  {w:"exactly",p:"ad.",m:"정확히, 틀림없이",pg:175},
+  {w:"exchange",p:"v.",m:"교환하다",pg:175},
+  {w:"experience",p:"v.",m:"경험하다",pg:175},
+  {w:"expert",p:"n.",m:"전문가",pg:175},
+  {w:"fair",p:"a.",m:"공정한",pg:175},
+  {w:"flood",p:"n.",m:"홍수",pg:175},
+  {w:"flour",p:"n.",m:"밀가루",pg:175},
+  {w:"flu",p:"n.",m:"독감, 유행성 감기",pg:175},
+  {w:"folk",p:"a.",m:"민속의",pg:176},
+  {w:"fortunately",p:"ad.",m:"다행스럽게도",pg:176},
+  {w:"frozen",p:"a.",m:"얼어붙은",pg:176},
+  {w:"furniture",p:"n.",m:"가구",pg:176},
+  {w:"hesitate",p:"v.",m:"망설이다, 주저하다",pg:176},
+  {w:"hire",p:"v.",m:"고용하다",pg:176},
+  {w:"hurricane",p:"n.",m:"허리케인",pg:176},
+  {w:"identify",p:"v.",m:"확인하다, 알아보다",pg:176},
+  {w:"ill",p:"a.",m:"아픈, 병 든",pg:176},
+  {w:"improve",p:"v.",m:"향상하다, 향상시키다",pg:176},
+  {w:"include",p:"v.",m:"포함하다",pg:176},
+  {w:"industry",p:"n.",m:"산업, 공업",pg:176},
+  {w:"influence",p:"v.",m:"영향을 주다",pg:176},
+  {w:"inspire",p:"v.",m:"영감을 주다, 격려하다",pg:176},
+  {w:"international",p:"a.",m:"국제적인",pg:176},
+  {w:"invisible",p:"a.",m:"(눈에) 보이지 않는",pg:176},
+  {w:"Italian",p:"a./n.",m:"이탈리아의 / 이탈리아 사람·말",pg:176},
+  {w:"justice",p:"n.",m:"정의, 공정",pg:176},
+  {w:"knock",p:"v.",m:"두드리다",pg:176},
+  {w:"laptop",p:"n.",m:"휴대용 컴퓨터",pg:176},
+  {w:"law",p:"n.",m:"법",pg:176},
+  {w:"lead",p:"v.",m:"이끌다, 안내하다, 지도하다",pg:176},
+  {w:"loose",p:"a.",m:"헐거워진",pg:176},
+  {w:"lotus flower",p:"n.",m:"연꽃",pg:176},
+  {w:"loyalty",p:"n.",m:"충실, 충성",pg:176},
+  {w:"madeleine",p:"n.",m:"마들렌",pg:176},
+  {w:"major",p:"n.",m:"전공",pg:176},
+  {w:"majority",p:"n.",m:"대다수",pg:176},
+  {w:"massage",p:"n.",m:"마사지, 안마",pg:176},
+  {w:"Mayan",p:"a.",m:"마야의",pg:176},
+  {w:"messy",p:"a.",m:"지저분한, 엉망인",pg:176},
+  {w:"method",p:"n.",m:"방법, 방식",pg:176},
+  {w:"mushroom",p:"n.",m:"버섯",pg:176},
+  {w:"native",p:"n.",m:"토착민, 현지인",pg:176},
+  {w:"Northern Lights",p:"n.",m:"북극광",pg:176},
+  {w:"object",p:"n.",m:"물건, 물체; 목표",pg:176},
+  {w:"offer",p:"n.",m:"제안, 제의",pg:176},
+  {w:"origin",p:"n.",m:"유래",pg:176},
+  {w:"originally",p:"ad.",m:"원래, 본사",pg:176},
+  {w:"originate",p:"v.",m:"~에서 비롯되다",pg:176},
+  {w:"pacer",p:"n.",m:"페이서",pg:176},
+  {w:"particular",p:"a.",m:"특정한",pg:176},
+  {w:"passport",p:"n.",m:"여권",pg:176},
+  {w:"pause",p:"n.",m:"중지, 중단",pg:176},
+  {w:"peel",p:"n.",m:"껍질",pg:176},
+  {w:"performance",p:"n.",m:"경기력, 성과",pg:176},
+  {w:"pit",p:"n.",m:"(자동차 경주의) 피트",pg:176},
+  {w:"predict",p:"v.",m:"예측하다",pg:176},
+  {w:"present",p:"a.",m:"현재의",pg:176},
+  {w:"press",p:"v.",m:"누르다",pg:176},
+  {w:"priceless",p:"a.",m:"대단히 귀중한",pg:176},
+  {w:"professional",p:"a.",m:"전문적인",pg:176},
+  {w:"purchase",p:"n.",m:"구입, 구매",pg:176},
+  {w:"pursue",p:"v.",m:"추구하다, 쫓다",pg:176},
+  {w:"quantity",p:"n.",m:"양, 수량, 분량",pg:177},
+  {w:"quit",p:"v.",m:"그만두다",pg:177},
+  {w:"realize",p:"v.",m:"실현하다",pg:177},
+  {w:"receipt",p:"n.",m:"영수증",pg:177},
+  {w:"receive",p:"v.",m:"받다",pg:177},
+  {w:"recommend",p:"v.",m:"추천하다, 권하다",pg:177},
+  {w:"refund",p:"n.",m:"환불",pg:177},
+  {w:"register",p:"v.",m:"등록하다",pg:177},
+  {w:"remaining",p:"a.",m:"남아 있는",pg:177},
+  {w:"remind",p:"v.",m:"~을 상기시키다",pg:177},
+  {w:"rent",p:"v.",m:"빌리다",pg:177},
+  {w:"represent",p:"v.",m:"나타내다, 의미하다",pg:177},
+  {w:"reproduction",p:"n.",m:"복제품",pg:177},
+  {w:"respect",p:"n.",m:"존경, 경의",pg:177},
+  {w:"satisfy",p:"v.",m:"만족시키다",pg:177},
+  {w:"saw",p:"n.",m:"톱",pg:177},
+  {w:"scratch",p:"v.",m:"긁다, 할퀴다",pg:177},
+  {w:"scream",p:"v.",m:"비명을 지르다",pg:177},
+  {w:"serious",p:"a.",m:"진지한, 심각한",pg:177},
+  {w:"several",p:"a.",m:"몇몇의",pg:177},
+  {w:"shampoo",p:"n.",m:"샴푸",pg:177},
+  {w:"shocked",p:"a.",m:"충격을 받은",pg:177},
+  {w:"similar",p:"a.",m:"비슷한",pg:177},
+  {w:"skill",p:"n.",m:"기술",pg:177},
+  {w:"slave",p:"n.",m:"노예",pg:177},
+  {w:"slice",p:"n.",m:"얇게 썬 조각, 한 조각",pg:177},
+  {w:"soap",p:"n.",m:"비누",pg:177},
+  {w:"society",p:"n.",m:"사회",pg:177},
+  {w:"Spanish",p:"a.",m:"스페인의",pg:177},
+  {w:"spender",p:"n.",m:"돈을 쓰는 사람",pg:177},
+  {w:"spread",p:"n.",m:"확산, 전파",pg:177},
+  {w:"stable",p:"a.",m:"안정적인",pg:177},
+  {w:"stomach",p:"n.",m:"위, 복부, 배",pg:177},
+  {w:"suggest",p:"v.",m:"제안하다",pg:177},
+  {w:"support",p:"v.",m:"돕다, 지원하다",pg:177},
+  {w:"symbol",p:"n.",m:"상징, 기호",pg:177},
+  {w:"symbolic",p:"a.",m:"상징적인",pg:177},
+  {w:"symbolize",p:"v.",m:"상징하다",pg:177},
+  {w:"symptom",p:"n.",m:"증상, 징후",pg:177},
+  {w:"target",p:"n.",m:"목표",pg:177},
+  {w:"therefore",p:"ad.",m:"그러므로",pg:177},
+  {w:"thus",p:"ad.",m:"그러므로, 따라서",pg:177},
+  {w:"tight",p:"a.",m:"빠듯한",pg:177},
+  {w:"trace",p:"n.",m:"흔적, 자취",pg:177},
+  {w:"trader",p:"n.",m:"상인, 거래자",pg:177},
+  {w:"trial",p:"n.",m:"시도, 재판",pg:177},
+  {w:"tribe",p:"n.",m:"부족, 종족",pg:177},
+  {w:"trophy",p:"n.",m:"트로피",pg:177},
+  {w:"universe",p:"n.",m:"우주, 은하계",pg:177},
+  {w:"upload",p:"v.",m:"~을 전송하다, 업로드하다",pg:177},
+  {w:"valuable",p:"a.",m:"귀중한, 소중한",pg:177},
+  {w:"worth",p:"a.",m:"~의 가치가 있는",pg:177},
+  {w:"yet",p:"ad.",m:"아직",pg:177},
+  {w:"yoga",p:"n.",m:"요가",pg:177}
+];
+
+const PASSAGES = [
+  {en:"Hello, everyone.",ko:"안녕하세요, 여러분.",pg:16},
+  {en:"My name is David Parker, and I'm a photographer.",ko:"제 이름은 David Parker이고, 사진작가입니다.",pg:16},
+  {en:"Today, I'm going to tell you how I found my dream and realized it.",ko:"오늘 저는 제가 어떻게 꿈을 찾고 그것을 실현했는지 말씀드리려고 합니다.",pg:16},
+  {en:"I hope my story can inspire you.",ko:"제 이야기가 여러분에게 영감을 줄 수 있기를 바랍니다.",pg:16},
+  {en:"When I was young, I loved stars.",ko:"어렸을 때 저는 별을 정말 좋아했습니다.",pg:16},
+  {en:"I also liked taking pictures.",ko:"사진 찍는 것도 좋아했죠.",pg:16},
+  {en:"However, I never thought these things could lead to a job.",ko:"하지만 이런 것들이 직업으로 이어질 수 있을 거라고는 한 번도 생각하지 못했습니다.",pg:16},
+  {en:"In fact, I didn't have a dream at all.",ko:"사실 저는 꿈이 전혀 없었습니다.",pg:16},
+  {en:"When I had to decide on a major in college, I chose engineering.",ko:"대학에서 전공을 정해야 했을 때 저는 공학을 선택했습니다.",pg:16},
+  {en:"Being an engineer looked OK.",ko:"엔지니어가 되는 것도 괜찮아 보였습니다.",pg:16},
+  {en:"After college, I got a job at an engineering company.",ko:"대학 졸업 후 저는 한 엔지니어링 회사에 취직했습니다.",pg:16},
+  {en:"It was a stable job, but I didn't know whether I really enjoyed it.",ko:"안정적인 직업이었지만, 제가 그 일을 정말 즐기고 있는지는 잘 몰랐습니다.",pg:16},
+  {en:"Everything changed when I went on vacation to Iceland one winter.",ko:"어느 겨울 아이슬란드로 휴가를 갔을 때 모든 것이 바뀌었습니다.",pg:16},
+  {en:"There I got a chance to see the Northern Lights.",ko:"그곳에서 저는 오로라(북극광)를 볼 기회를 얻었습니다.",pg:16},
+  {en:"The lights were amazing, and I took many pictures of the dancing lights in the sky.",ko:"그 빛은 정말 놀라웠고, 저는 하늘에서 춤추는 빛의 사진을 많이 찍었습니다.",pg:16},
+  {en:"For the first time in many years, I could feel my heart beating fast.",ko:"수년 만에 처음으로 제 심장이 빠르게 뛰는 것을 느낄 수 있었습니다.",pg:16},
+  {en:"After I came back, I entered a photo contest with the pictures I took in Iceland.",ko:"돌아온 후, 저는 아이슬란드에서 찍은 사진들로 사진 대회에 참가했습니다.",pg:18},
+  {en:"Surprisingly, I won first prize, and this gave me a chance to think about my life.",ko:"놀랍게도 1등을 차지했고, 이것은 제 삶에 대해 생각해 볼 기회를 주었습니다.",pg:18},
+  {en:"I realized that taking pictures made me happy.",ko:"저는 사진 찍는 것이 저를 행복하게 만든다는 것을 깨달았습니다.",pg:18},
+  {en:"Suddenly, I wanted to become a good photographer, so I started to learn more about photography.",ko:"문득 훌륭한 사진작가가 되고 싶어졌고, 그래서 사진술에 대해 더 배우기 시작했습니다.",pg:18},
+  {en:"After years of trial and error, I got better, and I began to do some part-time work as a photographer.",ko:"수년간의 시행착오 끝에 실력이 늘었고, 사진작가로서 시간제 일을 하기 시작했습니다.",pg:18},
+  {en:"Then one day, I made a bold decision.",ko:"그러던 어느 날, 저는 대담한 결정을 내렸습니다.",pg:18},
+  {en:"I quit my job and decided to take pictures for a living.",ko:"직장을 그만두고 생계 수단으로 사진을 찍기로 결심한 것입니다.",pg:18},
+  {en:"I wasn't sure if I could succeed, but I decided to try.",ko:"성공할 수 있을지 확신할 수 없었지만, 도전해 보기로 했습니다.",pg:18},
+  {en:"I really wanted to do something that made me happy.",ko:"저는 저를 행복하게 만드는 일을 정말로 하고 싶었습니다.",pg:18},
+  {en:"Now, I'm a professional photographer, and I'm happy.",ko:"지금 저는 전문 사진작가이고, 행복합니다.",pg:18},
+  {en:"So do you want to find a dream and realize it? Here's some advice to help you.",ko:"그렇다면 여러분도 꿈을 찾고 실현하고 싶나요? 여러분을 도울 몇 가지 조언이 있습니다.",pg:19},
+  {en:"First, follow your heart.",ko:"첫째, 여러분의 마음을 따르세요.",pg:19},
+  {en:"Think about what you like to do and what makes you happy.",ko:"무엇을 하는 것을 좋아하는지, 무엇이 여러분을 행복하게 만드는지 생각해 보세요.",pg:19},
+  {en:"In my case, it was taking pictures of stars.",ko:"제 경우에는 별 사진을 찍는 것이었습니다.",pg:19},
+  {en:"Second, work hard.",ko:"둘째, 열심히 노력하세요.",pg:19},
+  {en:"Pursuing a dream is not easy.",ko:"꿈을 추구하는 것은 쉽지 않습니다.",pg:19},
+  {en:"I became a photographer through hard work.",ko:"저도 피나는 노력을 통해 사진작가가 되었습니다.",pg:19},
+  {en:"Third, be bold.",ko:"셋째, 대담해지세요.",pg:19},
+  {en:"You need courage to make decisions that will change your life.",ko:"여러분의 삶을 바꿀 결정을 내리려면 용기가 필요합니다.",pg:19},
+  {en:"I was afraid but I took a chance.",ko:"저는 두려웠지만 기회를 잡았습니다.",pg:19},
+  {en:"I truly hope you can find a dream, pursue it, and live it!",ko:"여러분이 진심으로 꿈을 찾고, 추구하고, 그 꿈을 살아가기를 바랍니다!",pg:19}
+];
+
+const SHOP_ITEMS = [
+  {id:"pass_lesson1", title:"📜 1단원 본문 필사 패스", desc:"Lesson 1 본문 37문장 타이핑 필사 & 영작 모드 해금", price:150, type:"unlock"},
+  {id:"theme_retro", title:"👾 레트로 게임보이 테마", desc:"눈이 편안한 그린 네온 & 도트 감성 테마", price:80, type:"theme", val:"theme-retro"},
+  {id:"theme_pink", title:"🌸 네온 핑크 다크 테마", desc:"감각적인 다크 퍼플 & 핑크 네온 테마", price:100, type:"theme", val:"theme-pink"},
+  {id:"sound_clicky", title:"⌨️ 기계식 청축 타건음", desc:"경쾌한 찰칵 소리가 나는 키보드 사운드", price:60, type:"sound", val:"clicky"},
+  {id:"sound_8bit", title:"🕹️ 8비트 아케이드 타건음", desc:"레트로 게임기 효과음 스타일 타건음", price:90, type:"sound", val:"8bit"}
+];
+
+let state = JSON.parse(localStorage.getItem("vocab_studio_v3") || "null") || {
+  xp: 0, coins: 0, owned: [], theme: "", sound: "soft", wrongList: [], autoPunct: true
+};
+let selectedLetter = "ALL"; // "ALL" 또는 "A"~"Z"
+let combo = 0;
+
+function saveState() { localStorage.setItem("vocab_studio_v3", JSON.stringify(state)); }
+
+// 사운드
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+function playKeySound(ok = true) {
+  try {
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    const now = audioCtx.currentTime;
+    if (!ok) {
+      osc.type = "sawtooth"; osc.frequency.setValueAtTime(140, now);
+      gain.gain.setValueAtTime(0.08, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+      osc.start(now); osc.stop(now + 0.14); return;
+    }
+    if (state.sound === "clicky") {
+      osc.type = "triangle"; osc.frequency.setValueAtTime(980, now); osc.frequency.exponentialRampToValueAtTime(280, now + 0.035);
+      gain.gain.setValueAtTime(0.09, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+      osc.start(now); osc.stop(now + 0.035);
+    } else if (state.sound === "8bit") {
+      osc.type = "square"; osc.frequency.setValueAtTime(540, now);
+      gain.gain.setValueAtTime(0.04, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+      osc.start(now); osc.stop(now + 0.04);
+    } else {
+      osc.type = "sine"; osc.frequency.setValueAtTime(430, now);
+      gain.gain.setValueAtTime(0.05, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.03);
+      osc.start(now); osc.stop(now + 0.03);
+    }
+  } catch (e) {}
+}
+
+function speak(text) {
+  if (!("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "en-US"; u.rate = 0.95;
+  window.speechSynthesis.speak(u);
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.classList.remove("show"), 2000);
+}
+
+function getLevelInfo(xp) {
+  const lv = Math.floor(xp / 100) + 1;
+  const titles = ["영단어 새싹", "스펠링 루키", "타자 견습생", "단어 헌터", "본문 탐험가", "영단어 마스터", "타이핑 레전드"];
+  return { lv, title: titles[Math.min(lv - 1, titles.length - 1)], cur: xp % 100 };
+}
+
+function addReward(xpGain, coinGain) {
+  const prevLv = getLevelInfo(state.xp).lv;
+  state.xp += xpGain; state.coins += coinGain; combo++;
+  const info = getLevelInfo(state.xp);
+  if (info.lv > prevLv) {
+    state.coins += 30;
+    showToast(`🎉 LEVEL UP! Lv.${info.lv} 달성! (+30 보너스 코인)`);
+  }
+  saveState(); updateTopbar();
+}
+
+function updateTopbar() {
+  const info = getLevelInfo(state.xp);
+  document.getElementById("levelBadge").textContent = `Lv.${info.lv} ${info.title}`;
+  document.getElementById("xpText").textContent = `${info.cur} / 100`;
+  document.getElementById("xpFill").style.width = `${info.cur}%`;
+  document.getElementById("coinText").textContent = state.coins;
+  document.getElementById("comboText").textContent = combo;
+  document.getElementById("shopCoinText").textContent = state.coins;
+  document.body.className = state.theme || "";
+  if (state.owned.includes("pass_lesson1")) {
+    document.getElementById("homePassTag").textContent = "✅ 해금 완료 · 필사하기 →";
+    document.getElementById("homePassTag").style.color = "var(--good)";
+  }
+}
+
+// 알파벳 목록 추출 & 버튼 렌더링
+function getAvailableLetters() {
+  const map = { ALL: WORDS.length };
+  WORDS.forEach(item => {
+    const ch = item.w[0].toUpperCase();
+    map[ch] = (map[ch] || 0) + 1;
+  });
+  return map;
+}
+
+function renderAllAlphaGrids() {
+  const counts = getAvailableLetters();
+  const keys = Object.keys(counts); // ["ALL", "A", "B", ...]
+  ["homeAlphaGrid", "memAlphaGrid", "quizAlphaGrid"].forEach(gridId => {
+    const grid = document.getElementById(gridId);
+    grid.innerHTML = "";
+    keys.forEach(k => {
+      const btn = document.createElement("button");
+      btn.className = "alpha-btn" + (selectedLetter === k ? " active" : "");
+      btn.innerHTML = `<span class="letter">${k === "ALL" ? "전체" : k}</span><span class="cnt">${counts[k]}</span>`;
+      btn.addEventListener("click", () => {
+        selectedLetter = k;
+        quizWrongOnly = false;
+        renderAllAlphaGrids();
+        applyLetterFilter();
+      });
+      grid.appendChild(btn);
+    });
+  });
+}
+
+function getFilteredWords(onlyWrong = false) {
+  if (onlyWrong) return WORDS.filter(x => state.wrongList.includes(x.w));
+  if (selectedLetter === "ALL") return [...WORDS];
+  return WORDS.filter(x => x.w[0].toUpperCase() === selectedLetter);
+}
+
+function applyLetterFilter() {
+  memList = getFilteredWords(false);
+  memIdx = 0; memRepeatDone = 0;
+  const label = selectedLetter === "ALL" ? `전체 (${memList.length}개)` : `${selectedLetter} 단어 (${memList.length}개)`;
+  document.getElementById("memFilterBadge").textContent = label;
+  document.getElementById("quizFilterBadge").textContent = quizWrongOnly ? "🔥 오답 집중" : label;
+  if (!document.getElementById("screen-memorize").classList.contains("hidden")) {
+    document.getElementById("memInput").value = "";
+    renderMemCard(true);
+  }
+  if (!document.getElementById("screen-quiz").classList.contains("hidden")) {
+    nextQuiz();
+  }
+}
+
+// 화면 전환
+function openMode(mode) {
+  ["home", "memorize", "quiz", "passage", "shop"].forEach(s => {
+    document.getElementById("screen-" + s).classList.toggle("hidden", s !== mode);
+  });
+  renderAllAlphaGrids();
+  if (mode === "memorize") {
+    applyLetterFilter();
+    setTimeout(() => document.getElementById("memInput").focus(), 50);
+  } else if (mode === "quiz") {
+    applyLetterFilter();
+  } else if (mode === "passage") {
+    renderPassageTab();
+  } else if (mode === "shop") {
+    renderShop();
+  }
+}
+
+document.getElementById("goHomeBtn").addEventListener("click", () => openMode("home"));
+document.getElementById("homeStartMemBtn").addEventListener("click", () => openMode("memorize"));
+document.getElementById("homeStartQuizBtn").addEventListener("click", () => openMode("quiz"));
+
+// ================= 1. 암기 모드 =================
+let memList = [...WORDS];
+let memIdx = 0;
+let memRepeatTarget = 1;
+let memRepeatDone = 0;
+let autoTts = true;
+
+function renderColoredTarget(elId, target, typed) {
+  const el = document.getElementById(elId);
+  let html = "";
+  for (let i = 0; i < target.length; i++) {
+    const ch = target[i] === " " ? "&nbsp;" : target[i];
+    if (i < typed.length) {
+      const ok = typed[i].toLowerCase() === target[i].toLowerCase();
+      html += `<span class="${ok ? "c-ok" : "c-bad"}">${ch}</span>`;
+    } else {
+      html += `<span class="c-rest">${ch}</span>`;
+    }
+  }
+  el.innerHTML = html;
+}
+
+function renderMemCard(doSpeak = true) {
+  const item = memList[memIdx];
+  if (!item) return;
+  document.getElementById("memMeta").textContent = `${memIdx + 1} / ${memList.length} · p.${item.pg} (${memRepeatDone}/${memRepeatTarget}회)`;
+  document.getElementById("memMeaning").textContent = `[${item.p}] ${item.m}`;
+  document.getElementById("memProgBar").style.width = `${((memIdx + 1) / memList.length) * 100}%`;
+  renderColoredTarget("memWordDisplay", item.w, document.getElementById("memInput").value);
+  if (doSpeak && autoTts) speak(item.w);
+}
+
+document.getElementById("memRepeatBtn").addEventListener("click", (e) => {
+  memRepeatTarget = memRepeatTarget === 1 ? 2 : 1;
+  e.target.textContent = `반복: ${memRepeatTarget}번씩`;
+  e.target.classList.toggle("on", memRepeatTarget === 2);
+  renderMemCard(false);
+});
+
+document.getElementById("ttsToggleBtn").addEventListener("click", (e) => {
+  autoTts = !autoTts;
+  e.target.textContent = `🔊 발음 자동: ${autoTts ? "ON" : "OFF"}`;
+  e.target.classList.toggle("on", autoTts);
+});
+
+document.getElementById("memInput").addEventListener("input", (e) => {
+  const item = memList[memIdx];
+  const val = e.target.value;
+  renderColoredTarget("memWordDisplay", item.w, val);
+  if (val.length > 0) {
+    const lastOk = val[val.length - 1].toLowerCase() === (item.w[val.length - 1] || "").toLowerCase();
+    playKeySound(lastOk);
+  }
+  if (val.toLowerCase() === item.w.toLowerCase()) {
+    memRepeatDone++;
+    addReward(10, 3);
+    e.target.value = "";
+    const card = document.getElementById("memStageCard");
+    card.classList.remove("pop"); void card.offsetWidth; card.classList.add("pop");
+    if (memRepeatDone >= memRepeatTarget) {
+      memRepeatDone = 0;
+      memIdx = (memIdx + 1) % memList.length;
+      renderMemCard(true);
+    } else {
+      showToast("한 번 더 타이핑해서 손에 익혀보자!");
+      renderMemCard(false);
+    }
+  }
+});
+
+document.getElementById("memPrevBtn").addEventListener("click", () => {
+  memIdx = (memIdx - 1 + memList.length) % memList.length; memRepeatDone = 0;
+  document.getElementById("memInput").value = ""; renderMemCard(true);
+});
+document.getElementById("memNextBtn").addEventListener("click", () => {
+  memIdx = (memIdx + 1) % memList.length; memRepeatDone = 0;
+  document.getElementById("memInput").value = ""; renderMemCard(true);
+});
+document.getElementById("memSpeakBtn").addEventListener("click", () => speak(memList[memIdx].w));
+document.getElementById("goQuizFromMemBtn").addEventListener("click", () => openMode("quiz"));
+
+// ================= 2. 퀴즈 모드 =================
+let currentQuiz = null;
+let hintStep = 0;
+let quizWrongOnly = false;
+
+function updateWrongBtn() {
+  const btn = document.getElementById("quizWrongOnlyBtn");
+  btn.textContent = `🔥 오답만 풀기 (${state.wrongList.length})`;
+  btn.classList.toggle("on", quizWrongOnly);
+}
+
+document.getElementById("quizWrongOnlyBtn").addEventListener("click", () => {
+  quizWrongOnly = !quizWrongOnly;
+  updateWrongBtn();
+  document.getElementById("quizFilterBadge").textContent = quizWrongOnly ? "🔥 오답 집중" : (selectedLetter === "ALL" ? "전체 랜덤" : `${selectedLetter} 단어`);
+  nextQuiz();
+});
+
+function nextQuiz() {
+  let pool = getFilteredWords(quizWrongOnly);
+  if (pool.length === 0) {
+    if (quizWrongOnly) {
+      showToast("오답 노트가 비어 있어 전체 단어로 전환합니다!");
+      quizWrongOnly = false; updateWrongBtn();
+    }
+    pool = getFilteredWords(false);
+  }
+  currentQuiz = pool[Math.floor(Math.random() * pool.length)];
+  hintStep = 0;
+  document.getElementById("quizMeta").textContent = `[${currentQuiz.p}] · p.${currentQuiz.pg} (${currentQuiz.w.length}글자)`;
+  document.getElementById("quizMeaning").textContent = currentQuiz.m;
+  document.getElementById("quizHintBox").textContent = "힌트: Tab 키 또는 아래 버튼";
+  const inp = document.getElementById("quizInput");
+  inp.value = ""; inp.focus();
+}
+
+function giveQuizHint() {
+  if (!currentQuiz) return;
+  hintStep++;
+  const w = currentQuiz.w;
+  if (hintStep === 1) {
+    const masked = w.split("").map((c, i) => (i === 0 || i === w.length - 1 || c === " ") ? c : "_").join(" ");
+    document.getElementById("quizHintBox").textContent = `1단계 힌트: ${masked}`;
+  } else if (hintStep === 2) {
+    speak(w);
+    document.getElementById("quizHintBox").textContent = `2단계 힌트: 원어민 발음 재생됨 🔊`;
+  } else {
+    document.getElementById("quizHintBox").textContent = `정답: ${w} (직접 따라 쳐보세요!)`;
+  }
+}
+
+document.getElementById("quizHintBtn").addEventListener("click", giveQuizHint);
+document.getElementById("quizSpeakBtn").addEventListener("click", () => currentQuiz && speak(currentQuiz.w));
+document.getElementById("quizSkipBtn").addEventListener("click", () => {
+  if (!currentQuiz) return;
+  if (!state.wrongList.includes(currentQuiz.w)) state.wrongList.push(currentQuiz.w);
+  combo = 0; saveState(); updateTopbar(); updateWrongBtn();
+  showToast(`정답은 "${currentQuiz.w}"! 오답 노트에 추가됨`);
+  nextQuiz();
+});
+
+document.getElementById("quizInput").addEventListener("keydown", (e) => {
+  if (e.key === "Tab") { e.preventDefault(); giveQuizHint(); return; }
+  if (e.key === "Enter") {
+    const val = e.target.value.trim();
+    if (!val || !currentQuiz) return;
+    if (val.toLowerCase() === currentQuiz.w.toLowerCase()) {
+      playKeySound(true); speak(currentQuiz.w);
+      state.wrongList = state.wrongList.filter(x => x !== currentQuiz.w);
+      updateWrongBtn(); addReward(25, 8);
+      const card = document.getElementById("quizStageCard");
+      card.classList.remove("pop"); void card.offsetWidth; card.classList.add("pop");
+      showToast(`✨ 정답! +25 XP / +8 🪙`);
+      nextQuiz();
+    } else {
+      playKeySound(false); combo = 0;
+      if (!state.wrongList.includes(currentQuiz.w)) state.wrongList.push(currentQuiz.w);
+      saveState(); updateTopbar(); updateWrongBtn();
+      e.target.classList.remove("shake"); void e.target.offsetWidth; e.target.classList.add("shake");
+      showToast("❌ 스펠링이 틀렸어! 다시 시도하거나 힌트(Tab) 사용");
+    }
+  }
+});
+
+// ================= 3. 본문 필사 =================
+let pasIdx = 0;
+let pasHide = false;
+
+function renderPassageTab() {
+  const unlocked = state.owned.includes("pass_lesson1");
+  document.getElementById("passageLockedBox").classList.toggle("hidden", unlocked);
+  document.getElementById("passageUnlockedBox").classList.toggle("hidden", !unlocked);
+  if (unlocked) {
+    renderPassageCard();
+    setTimeout(() => document.getElementById("passageInput").focus(), 50);
+  }
+}
+
+function renderPassageCard() {
+  const item = PASSAGES[pasIdx];
+  document.getElementById("passageProgress").textContent = `${pasIdx + 1} / ${PASSAGES.length} 문장 (p.${item.pg})`;
+  document.getElementById("pasProgBar").style.width = `${((pasIdx + 1) / PASSAGES.length) * 100}%`;
+  document.getElementById("passageKorean").textContent = item.ko;
+  const typed = document.getElementById("passageInput").value;
+  if (pasHide) {
+    document.getElementById("passageSentenceDisplay").innerHTML =
+      `<span style="color:var(--accent);font-size:15px;">🙈 영작 테스트 중 (아래 한글 해석을 보고 영어로 타이핑하세요)</span>`;
+  } else {
+    renderColoredTarget("passageSentenceDisplay", item.en, typed);
+  }
+}
+
+function applyAutoPunctuation(rawValue, target) {
+  if (!state.autoPunct) return rawValue;
+  let result = "";
+  let rIdx = 0;
+  for (let tIdx = 0; tIdx < target.length; tIdx++) {
+    const tChar = target[tIdx];
+    const isAlphaNum = /[a-zA-Z0-9]/.test(tChar);
+    if (!isAlphaNum) {
+      if (rIdx < rawValue.length && rawValue[rIdx] === tChar) {
+        result += tChar; rIdx++;
+      } else if (rIdx < rawValue.length) {
+        result += tChar;
+      } else {
+        if (result.length > 0 && /[.,?!']/.test(tChar)) result += tChar;
+        else break;
+      }
+    } else {
+      while (rIdx < rawValue.length && !/[a-zA-Z0-9]/.test(rawValue[rIdx])) rIdx++;
+      if (rIdx >= rawValue.length) break;
+      result += (rawValue[rIdx].toLowerCase() === tChar.toLowerCase()) ? tChar : rawValue[rIdx];
+      rIdx++;
+    }
+  }
+  return result;
+}
+
+document.getElementById("autoPunctBtn").addEventListener("click", (e) => {
+  state.autoPunct = !state.autoPunct; saveState();
+  e.target.textContent = `⚡ 문장부호·대소문자 자동입력: ${state.autoPunct ? "ON" : "OFF"}`;
+  e.target.classList.toggle("on", state.autoPunct);
+});
+
+document.getElementById("passageHideBtn").addEventListener("click", (e) => {
+  pasHide = !pasHide;
+  e.target.textContent = `🙈 영작 테스트: ${pasHide ? "ON" : "OFF"}`;
+  e.target.classList.toggle("on", pasHide);
+  renderPassageCard();
+});
+
+document.getElementById("passageInput").addEventListener("input", (e) => {
+  const item = PASSAGES[pasIdx];
+  const fixed = applyAutoPunctuation(e.target.value, item.en);
+  if (fixed !== e.target.value) e.target.value = fixed;
+  if (!pasHide) renderColoredTarget("passageSentenceDisplay", item.en, fixed);
+  if (fixed.length > 0) playKeySound(fixed[fixed.length - 1] === item.en[fixed.length - 1]);
+  if (fixed === item.en) {
+    speak(item.en); addReward(35, 12);
+    showToast("✍️ 문장 필사 완료! +35 XP / +12 🪙");
+    e.target.value = "";
+    pasIdx = (pasIdx + 1) % PASSAGES.length;
+    renderPassageCard();
+  }
+});
+
+document.getElementById("pasPrevBtn").addEventListener("click", () => {
+  pasIdx = (pasIdx - 1 + PASSAGES.length) % PASSAGES.length;
+  document.getElementById("passageInput").value = ""; renderPassageCard();
+});
+document.getElementById("pasNextBtn").addEventListener("click", () => {
+  pasIdx = (pasIdx + 1) % PASSAGES.length;
+  document.getElementById("passageInput").value = ""; renderPassageCard();
+});
+document.getElementById("pasSpeakBtn").addEventListener("click", () => speak(PASSAGES[pasIdx].en));
+
+// ================= 4. 상점 =================
+function renderShop() {
+  const grid = document.getElementById("shopGrid");
+  grid.innerHTML = "";
+  SHOP_ITEMS.forEach(item => {
+    const owned = state.owned.includes(item.id);
+    const active = (item.type === "theme" && state.theme === item.val) || (item.type === "sound" && state.sound === item.val);
+    const div = document.createElement("div");
+    div.className = "shop-card";
+    div.innerHTML = `
+      <div>
+        <div style="font-weight:900;font-size:16px;">${item.title}</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:6px;line-height:1.5;">${item.desc}</div>
+      </div>
+      <button class="${owned ? "chip-btn" : "cta-btn"}" style="width:100%;">
+        ${active ? "✅ 적용 중" : owned ? "적용하기" : `🪙 ${item.price} 구매`}
+      </button>
+    `;
+    div.querySelector("button").addEventListener("click", () => {
+      if (!owned) {
+        if (state.coins < item.price) {
+          showToast("코인이 부족해! 단어를 더 외워서 코인을 모아보자 🪙");
+          return;
+        }
+        state.coins -= item.price;
+        state.owned.push(item.id);
+        showToast(`🎉 [${item.title}] 구매 완료!`);
+      }
+      if (item.type === "theme") state.theme = item.val;
+      if (item.type === "sound") state.sound = item.val;
+      saveState(); updateTopbar(); renderShop();
+    });
+    grid.appendChild(div);
+  });
+}
+
+// 초기 실행
+updateTopbar();
+updateWrongBtn();
+renderAllAlphaGrids();
+</script>
+</body>
+</html>
