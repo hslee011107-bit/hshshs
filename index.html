@@ -291,7 +291,7 @@
   }
   .progress-bar-wrap {
     width: 100%;
-    height: 5px;
+    height: 6px;
     background: rgba(255,255,255,0.08);
     border-radius: 999px;
     overflow: hidden;
@@ -406,6 +406,45 @@
   }
   .cta-btn:hover { transform: translateY(-2px); filter: brightness(1.05); }
 
+  /* 퀴즈 결과 카드 */
+  .result-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    width: 100%;
+    margin: 8px 0;
+  }
+  .result-stat {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .result-stat .val { font-size: 22px; font-weight: 900; }
+  .result-stat .lbl { font-size: 12px; color: var(--muted); font-weight: 700; }
+  .review-list {
+    width: 100%;
+    max-height: 210px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    text-align: left;
+  }
+  .review-row {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+  }
+
   /* 상점 카드 */
   .shop-grid {
     display: grid;
@@ -471,7 +510,7 @@
       <div class="hero-badge">MIDDLE SCHOOL GRADE 3 · VOCAB & LESSON 1</div>
       <h1 class="hero-title">WORD TYPING STUDIO</h1>
       <p class="hero-sub">
-        보면서 익히는 <b>암기 모드</b>부터 <b>실전 스펠링 퀴즈</b>, 코인으로 해금하는 <b>1단원 본문 필사</b>까지.<br/>
+        보면서 익히는 <b>암기 모드</b>부터 <b>15문제 실전 퀴즈</b>, 코인으로 해금하는 <b>1단원 본문 필사</b>까지.<br/>
         원하는 알파벳이나 학습 모드를 골라 바로 시작하세요!
       </p>
       <div class="mode-grid">
@@ -486,8 +525,8 @@
         <div class="mode-card" onclick="openMode('quiz')">
           <div>
             <div class="mode-icon">🎯</div>
-            <div class="mode-title">2. 실전 퀴즈 모드</div>
-            <div class="mode-desc">한글 뜻만 보고 스펠링 맞추기 & 오답 집중 복습</div>
+            <div class="mode-title">2. 15문제 퀴즈 모드</div>
+            <div class="mode-desc">15문제 풀고 정답률·등급 리포트 받기 & 오답 복습</div>
           </div>
           <div style="font-size:12px;font-weight:800;color:var(--accent);">+25 XP / +8 🪙 →</div>
         </div>
@@ -539,7 +578,6 @@
       </div>
     </div>
 
-    <!-- 빠른 알파벳 전환 바 -->
     <div class="alpha-grid" id="memAlphaGrid" style="grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap:6px;"></div>
 
     <div class="word-stage" id="memStageCard">
@@ -555,37 +593,69 @@
       <button class="chip-btn" id="memPrevBtn">← 이전</button>
       <button class="chip-btn" id="memSpeakBtn">🔊 다시 듣기</button>
       <button class="chip-btn" id="memNextBtn">다음 →</button>
-      <button class="cta-btn" id="goQuizFromMemBtn">이 구간 외웠어! 퀴즈 도전 🎯</button>
+      <button class="cta-btn" id="goQuizFromMemBtn">이 구간 외웠어! 15문제 퀴즈 도전 🎯</button>
     </div>
   </section>
 
-  <!-- ================= 2. 퀴즈 모드 ================= -->
+  <!-- ================= 2. 퀴즈 모드 (15문제 라운드제) ================= -->
   <section class="study-panel hidden" id="screen-quiz">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <span style="font-weight:900;font-size:16px;">🎯 실전 퀴즈 모드</span>
-        <span class="stage-tag" id="quizFilterBadge">전체 랜덤</span>
+        <span style="font-weight:900;font-size:16px;">🎯 15문제 퀴즈</span>
+        <span class="stage-tag" id="quizFilterBadge">전체</span>
       </div>
       <div style="display:flex;gap:8px;align-items:center;">
         <button class="chip-btn" id="quizWrongOnlyBtn">🔥 오답만 풀기 (0)</button>
       </div>
     </div>
 
-    <!-- 빠른 알파벳 전환 바 -->
     <div class="alpha-grid" id="quizAlphaGrid" style="grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap:6px;"></div>
 
-    <div class="word-stage" id="quizStageCard">
-      <div class="stage-tag" id="quizMeta">[v.] · p.175</div>
-      <div class="big-word" id="quizMeaning" style="font-size:clamp(24px,4.5vw,34px);">달성하다, 성취하다</div>
-      <div class="meaning-sub" id="quizHintBox" style="color:var(--accent);font-size:15px;">힌트: Tab 키 또는 아래 버튼</div>
+    <!-- 문제 진행 영역 -->
+    <div id="quizPlayArea" style="display:flex;flex-direction:column;gap:16px;">
+      <div class="word-stage" id="quizStageCard">
+        <div class="progress-bar-wrap"><div class="progress-bar-fill" id="quizProgBar"></div></div>
+        <div class="stage-tag" id="quizCounterTag">문제 1 / 15 · [v.] · p.175</div>
+        <div class="big-word" id="quizMeaning" style="font-size:clamp(24px,4.5vw,34px);">달성하다, 성취하다</div>
+        <div class="meaning-sub" id="quizHintBox" style="color:var(--accent);font-size:15px;">힌트: Tab 키 또는 아래 버튼</div>
+      </div>
+
+      <input type="text" class="type-box" id="quizInput" placeholder="스펠링 입력 후 Enter" autocomplete="off" autocapitalize="off" spellcheck="false" />
+
+      <div class="btn-row">
+        <button class="chip-btn" id="quizHintBtn">💡 힌트 (Tab)</button>
+        <button class="chip-btn" id="quizSpeakBtn">🔊 발음 듣기</button>
+        <button class="chip-btn" id="quizSkipBtn">건너뛰기 (오답 처리)</button>
+      </div>
     </div>
 
-    <input type="text" class="type-box" id="quizInput" placeholder="스펠링 입력 후 Enter" autocomplete="off" autocapitalize="off" spellcheck="false" />
+    <!-- 15문제 완료 결과 화면 -->
+    <div id="quizResultArea" class="word-stage hidden">
+      <div class="stage-tag">ROUND COMPLETE · 퀴즈 결과 리포트</div>
+      <div class="big-word" id="resRankTitle" style="background:var(--accent-grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">RANK S · 완벽해!</div>
+      <div class="result-grid">
+        <div class="result-stat">
+          <span class="val" id="resScore" style="color:var(--good);">15 / 15</span>
+          <span class="lbl">정답 수 (정답률)</span>
+        </div>
+        <div class="result-stat">
+          <span class="val" id="resXp" style="color:var(--accent);">+375 XP</span>
+          <span class="lbl">획득 경험치</span>
+        </div>
+        <div class="result-stat">
+          <span class="val" id="resCoins" style="color:var(--coin);">+120 🪙</span>
+          <span class="lbl">획득 코인</span>
+        </div>
+      </div>
 
-    <div class="btn-row">
-      <button class="chip-btn" id="quizHintBtn">💡 힌트 (Tab)</button>
-      <button class="chip-btn" id="quizSpeakBtn">🔊 발음 듣기</button>
-      <button class="chip-btn" id="quizSkipBtn">건너뛰기 (오답 추가)</button>
+      <div style="width:100%;text-align:left;font-size:13px;font-weight:800;color:var(--muted);margin-top:4px;">📋 이번 라운드 풀이 내역</div>
+      <div class="review-list" id="resReviewList"></div>
+
+      <div class="btn-row" style="margin-top:10px;">
+        <button class="cta-btn" id="resRetryBtn">🔄 새 15문제 다시 풀기</button>
+        <button class="chip-btn hidden" id="resRetryWrongBtn" style="border-color:var(--bad);color:#fecdd3;">🔥 틀린 단어만 다시 풀기</button>
+        <button class="chip-btn" onclick="openMode('memorize')">📖 암기 모드로 돌아가기</button>
+      </div>
     </div>
   </section>
 
@@ -857,15 +927,14 @@ const SHOP_ITEMS = [
   {id:"sound_8bit", title:"🕹️ 8비트 아케이드 타건음", desc:"레트로 게임기 효과음 스타일 타건음", price:90, type:"sound", val:"8bit"}
 ];
 
-let state = JSON.parse(localStorage.getItem("vocab_studio_v3") || "null") || {
+let state = JSON.parse(localStorage.getItem("vocab_studio_v4") || "null") || {
   xp: 0, coins: 0, owned: [], theme: "", sound: "soft", wrongList: [], autoPunct: true
 };
-let selectedLetter = "ALL"; // "ALL" 또는 "A"~"Z"
+let selectedLetter = "ALL";
 let combo = 0;
 
-function saveState() { localStorage.setItem("vocab_studio_v3", JSON.stringify(state)); }
+function saveState() { localStorage.setItem("vocab_studio_v4", JSON.stringify(state)); }
 
-// 사운드
 const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 function playKeySound(ok = true) {
   try {
@@ -943,7 +1012,6 @@ function updateTopbar() {
   }
 }
 
-// 알파벳 목록 추출 & 버튼 렌더링
 function getAvailableLetters() {
   const map = { ALL: WORDS.length };
   WORDS.forEach(item => {
@@ -955,7 +1023,7 @@ function getAvailableLetters() {
 
 function renderAllAlphaGrids() {
   const counts = getAvailableLetters();
-  const keys = Object.keys(counts); // ["ALL", "A", "B", ...]
+  const keys = Object.keys(counts);
   ["homeAlphaGrid", "memAlphaGrid", "quizAlphaGrid"].forEach(gridId => {
     const grid = document.getElementById(gridId);
     grid.innerHTML = "";
@@ -991,11 +1059,10 @@ function applyLetterFilter() {
     renderMemCard(true);
   }
   if (!document.getElementById("screen-quiz").classList.contains("hidden")) {
-    nextQuiz();
+    startQuizRound();
   }
 }
 
-// 화면 전환
 function openMode(mode) {
   ["home", "memorize", "quiz", "passage", "shop"].forEach(s => {
     document.getElementById("screen-" + s).classList.toggle("hidden", s !== mode);
@@ -1098,10 +1165,25 @@ document.getElementById("memNextBtn").addEventListener("click", () => {
 document.getElementById("memSpeakBtn").addEventListener("click", () => speak(memList[memIdx].w));
 document.getElementById("goQuizFromMemBtn").addEventListener("click", () => openMode("quiz"));
 
-// ================= 2. 퀴즈 모드 =================
-let currentQuiz = null;
+// ================= 2. 퀴즈 모드 (최대 15문제 라운드제 + 결과 리포트) =================
+const QUIZ_LIMIT = 15;
+let quizQueue = [];
+let quizIdx = 0;
+let quizResults = []; // {w, m, ok}
+let roundXp = 0;
+let roundCoins = 0;
+let currentAttemptFailed = false;
 let hintStep = 0;
 let quizWrongOnly = false;
+
+function shuffle(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
 
 function updateWrongBtn() {
   const btn = document.getElementById("quizWrongOnlyBtn");
@@ -1112,32 +1194,99 @@ function updateWrongBtn() {
 document.getElementById("quizWrongOnlyBtn").addEventListener("click", () => {
   quizWrongOnly = !quizWrongOnly;
   updateWrongBtn();
-  document.getElementById("quizFilterBadge").textContent = quizWrongOnly ? "🔥 오답 집중" : (selectedLetter === "ALL" ? "전체 랜덤" : `${selectedLetter} 단어`);
-  nextQuiz();
+  document.getElementById("quizFilterBadge").textContent = quizWrongOnly ? "🔥 오답 집중" : (selectedLetter === "ALL" ? "전체" : `${selectedLetter} 단어`);
+  startQuizRound();
 });
 
-function nextQuiz() {
-  let pool = getFilteredWords(quizWrongOnly);
+function startQuizRound(customPool = null) {
+  let pool = customPool || getFilteredWords(quizWrongOnly);
   if (pool.length === 0) {
     if (quizWrongOnly) {
-      showToast("오답 노트가 비어 있어 전체 단어로 전환합니다!");
+      showToast("오답 노트가 비어 있어 전체 단어로 출제합니다!");
       quizWrongOnly = false; updateWrongBtn();
     }
     pool = getFilteredWords(false);
   }
-  currentQuiz = pool[Math.floor(Math.random() * pool.length)];
-  hintStep = 0;
-  document.getElementById("quizMeta").textContent = `[${currentQuiz.p}] · p.${currentQuiz.pg} (${currentQuiz.w.length}글자)`;
-  document.getElementById("quizMeaning").textContent = currentQuiz.m;
-  document.getElementById("quizHintBox").textContent = "힌트: Tab 키 또는 아래 버튼";
-  const inp = document.getElementById("quizInput");
-  inp.value = ""; inp.focus();
+  quizQueue = shuffle(pool).slice(0, QUIZ_LIMIT);
+  quizIdx = 0;
+  quizResults = [];
+  roundXp = 0;
+  roundCoins = 0;
+
+  document.getElementById("quizPlayArea").classList.remove("hidden");
+  document.getElementById("quizResultArea").classList.add("hidden");
+  renderCurrentQuiz();
 }
 
+function renderCurrentQuiz() {
+  if (quizIdx >= quizQueue.length) {
+    showQuizResult();
+    return;
+  }
+  const q = quizQueue[quizIdx];
+  currentAttemptFailed = false;
+  hintStep = 0;
+  const total = quizQueue.length;
+  document.getElementById("quizProgBar").style.width = `${((quizIdx + 1) / total) * 100}%`;
+  document.getElementById("quizCounterTag").textContent = `문제 ${quizIdx + 1} / ${total} · [${q.p}] · p.${q.pg} (${q.w.length}글자)`;
+  document.getElementById("quizMeaning").textContent = q.m;
+  document.getElementById("quizHintBox").textContent = "힌트: Tab 키 또는 아래 버튼";
+  const inp = document.getElementById("quizInput");
+  inp.value = "";
+  inp.focus();
+}
+
+function showQuizResult() {
+  document.getElementById("quizPlayArea").classList.add("hidden");
+  document.getElementById("quizResultArea").classList.remove("hidden");
+
+  const total = quizResults.length;
+  const correctCnt = quizResults.filter(r => r.ok).length;
+  const pct = total > 0 ? Math.round((correctCnt / total) * 100) : 0;
+
+  let rank = "RANK C · 다시 복습해보자!";
+  if (pct === 100) rank = "RANK S · 퍼펙트 클리어! 👑";
+  else if (pct >= 80) rank = "RANK A · 훌륭해! 🔥";
+  else if (pct >= 60) rank = "RANK B · 조금만 더 다듬자!";
+
+  document.getElementById("resRankTitle").textContent = rank;
+  document.getElementById("resScore").textContent = `${correctCnt} / ${total} (${pct}%)`;
+  document.getElementById("resXp").textContent = `+${roundXp} XP`;
+  document.getElementById("resCoins").textContent = `+${roundCoins} 🪙`;
+
+  const listEl = document.getElementById("resReviewList");
+  listEl.innerHTML = "";
+  quizResults.forEach(r => {
+    const row = document.createElement("div");
+    row.className = "review-row";
+    row.innerHTML = `
+      <div>
+        <strong style="color:${r.ok ? "var(--good)" : "var(--bad)"};">${r.ok ? "✅" : "❌"} ${r.w}</strong>
+        <span style="color:var(--muted);font-size:12px;margin-left:8px;">${r.m}</span>
+      </div>
+      <span style="font-size:12px;font-weight:800;color:${r.ok ? "var(--good)" : "var(--bad)"};">${r.ok ? "정답" : "오답"}</span>
+    `;
+    listEl.appendChild(row);
+  });
+
+  const wrongWords = quizResults.filter(r => !r.ok).map(r => WORDS.find(w => w.w === r.w)).filter(Boolean);
+  const retryWrongBtn = document.getElementById("resRetryWrongBtn");
+  if (wrongWords.length > 0) {
+    retryWrongBtn.classList.remove("hidden");
+    retryWrongBtn.textContent = `🔥 틀린 단어 ${wrongWords.length}개만 다시 풀기`;
+    retryWrongBtn.onclick = () => startQuizRound(wrongWords);
+  } else {
+    retryWrongBtn.classList.add("hidden");
+  }
+}
+
+document.getElementById("resRetryBtn").addEventListener("click", () => startQuizRound());
+
 function giveQuizHint() {
-  if (!currentQuiz) return;
+  const q = quizQueue[quizIdx];
+  if (!q) return;
   hintStep++;
-  const w = currentQuiz.w;
+  const w = q.w;
   if (hintStep === 1) {
     const masked = w.split("").map((c, i) => (i === 0 || i === w.length - 1 || c === " ") ? c : "_").join(" ");
     document.getElementById("quizHintBox").textContent = `1단계 힌트: ${masked}`;
@@ -1145,36 +1294,53 @@ function giveQuizHint() {
     speak(w);
     document.getElementById("quizHintBox").textContent = `2단계 힌트: 원어민 발음 재생됨 🔊`;
   } else {
-    document.getElementById("quizHintBox").textContent = `정답: ${w} (직접 따라 쳐보세요!)`;
+    currentAttemptFailed = true;
+    document.getElementById("quizHintBox").textContent = `정답: ${w} (직접 따라 쳐서 넘어가세요!)`;
   }
 }
 
 document.getElementById("quizHintBtn").addEventListener("click", giveQuizHint);
-document.getElementById("quizSpeakBtn").addEventListener("click", () => currentQuiz && speak(currentQuiz.w));
+document.getElementById("quizSpeakBtn").addEventListener("click", () => quizQueue[quizIdx] && speak(quizQueue[quizIdx].w));
 document.getElementById("quizSkipBtn").addEventListener("click", () => {
-  if (!currentQuiz) return;
-  if (!state.wrongList.includes(currentQuiz.w)) state.wrongList.push(currentQuiz.w);
+  const q = quizQueue[quizIdx];
+  if (!q) return;
+  if (!state.wrongList.includes(q.w)) state.wrongList.push(q.w);
   combo = 0; saveState(); updateTopbar(); updateWrongBtn();
-  showToast(`정답은 "${currentQuiz.w}"! 오답 노트에 추가됨`);
-  nextQuiz();
+  quizResults.push({ w: q.w, m: q.m, ok: false });
+  showToast(`정답은 "${q.w}"! 다음 문제로 이동`);
+  quizIdx++;
+  renderCurrentQuiz();
 });
 
 document.getElementById("quizInput").addEventListener("keydown", (e) => {
   if (e.key === "Tab") { e.preventDefault(); giveQuizHint(); return; }
   if (e.key === "Enter") {
+    const q = quizQueue[quizIdx];
     const val = e.target.value.trim();
-    if (!val || !currentQuiz) return;
-    if (val.toLowerCase() === currentQuiz.w.toLowerCase()) {
-      playKeySound(true); speak(currentQuiz.w);
-      state.wrongList = state.wrongList.filter(x => x !== currentQuiz.w);
-      updateWrongBtn(); addReward(25, 8);
+    if (!val || !q) return;
+    if (val.toLowerCase() === q.w.toLowerCase()) {
+      playKeySound(true); speak(q.w);
+      const isCleanPass = !currentAttemptFailed;
+      if (isCleanPass) {
+        state.wrongList = state.wrongList.filter(x => x !== q.w);
+        addReward(25, 8);
+        roundXp += 25; roundCoins += 8;
+        showToast(`✨ 정답! +25 XP / +8 🪙`);
+      } else {
+        addReward(10, 2);
+        roundXp += 10; roundCoins += 2;
+        showToast(`확인 완료! (오답 복습 대상)`);
+      }
+      updateWrongBtn();
+      quizResults.push({ w: q.w, m: q.m, ok: isCleanPass });
       const card = document.getElementById("quizStageCard");
       card.classList.remove("pop"); void card.offsetWidth; card.classList.add("pop");
-      showToast(`✨ 정답! +25 XP / +8 🪙`);
-      nextQuiz();
+      quizIdx++;
+      renderCurrentQuiz();
     } else {
       playKeySound(false); combo = 0;
-      if (!state.wrongList.includes(currentQuiz.w)) state.wrongList.push(currentQuiz.w);
+      currentAttemptFailed = true;
+      if (!state.wrongList.includes(q.w)) state.wrongList.push(q.w);
       saveState(); updateTopbar(); updateWrongBtn();
       e.target.classList.remove("shake"); void e.target.offsetWidth; e.target.classList.add("shake");
       showToast("❌ 스펠링이 틀렸어! 다시 시도하거나 힌트(Tab) 사용");
